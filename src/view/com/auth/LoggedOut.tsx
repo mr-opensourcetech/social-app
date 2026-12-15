@@ -168,7 +168,12 @@ export function LoggedOut({onDismiss}: {onDismiss?: () => void}) {
           />
         ) : undefined}
         {screenState === ScreenState.S_CreateAccount ? (
-          <Signup onPressBack={onPressBack} />
+          <Signup
+            onPressBack={onPressBack}
+            onPressSignIn={() => {
+              setScreenState(ScreenState.S_Login)
+            }}
+          />
         ) : undefined}
       </ErrorBoundary>
     </View>

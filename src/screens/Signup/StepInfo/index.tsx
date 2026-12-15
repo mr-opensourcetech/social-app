@@ -8,7 +8,7 @@ import {isEmailMaybeInvalid} from '#/lib/strings/email'
 import {logger} from '#/logger'
 import {useSignupContext} from '#/screens/Signup/state'
 import {Policies} from '#/screens/Signup/StepInfo/Policies'
-import {atoms as a, native} from '#/alf'
+import {atoms as a, native, useTheme} from '#/alf'
 import * as Admonition from '#/components/Admonition'
 import * as Dialog from '#/components/Dialog'
 import {DeviceLocationRequestDialog} from '#/components/dialogs/DeviceLocationRequestDialog'
@@ -17,19 +17,21 @@ import {type DateFieldRef} from '#/components/forms/DateField/types'
 import {HostingProvider} from '#/components/forms/HostingProvider'
 import {PasswordField} from '#/components/forms/PasswordField'
 import * as TextField from '#/components/forms/TextField'
+import {CircleCheck_Stroke2_Corner0_Rounded as CircleCheck} from '#/components/icons/Circle'
 import {Envelope_Stroke2_Corner0_Rounded as Envelope} from '#/components/icons/Envelope'
 import {Ticket_Stroke2_Corner0_Rounded as Ticket} from '#/components/icons/Ticket'
 import {createStaticClick, SimpleInlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import {usePreemptivelyCompleteActivePolicyUpdate} from '#/components/PolicyUpdateOverlay/usePreemptivelyCompleteActivePolicyUpdate'
 import * as Toast from '#/components/Toast'
+import {Text} from '#/components/Typography'
 import {MIN_ACCESS_AGE} from '#/ageAssurance/const'
 import {
   isUnderAge,
   useAgeAssuranceRegionConfigWithFallback,
 } from '#/ageAssurance/util'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE} from '#/env'
+import {IS_NATIVE, IS_WEB} from '#/env'
 import {
   useDeviceGeolocationApi,
   useIsDeviceGeolocationGranted,
@@ -71,6 +73,7 @@ export function StepInfo({
   isLoadingStarterPack: boolean
 }) {
   const {t: l} = useLingui()
+  const t = useTheme()
   const ax = useAnalytics()
   const {state, dispatch} = useSignupContext()
   const preemptivelyCompleteActivePolicyUpdate =
@@ -291,6 +294,34 @@ export function StepInfo({
                 )}
                 passwordRules="minlength: 8;"
               />
+              <View style={[a.flex_row, a.align_center, a.gap_xs, a.pt_xs]}>
+                {state.password.length >= 8 && (
+                  <CircleCheck
+                    size="xs"
+                    style={[{color: t.palette.positive_500}]}
+                  />
+                )}
+                <Text
+                  testID="passwordLengthHint"
+                  style={[
+                    a.text_xs,
+                    state.password.length >= 8
+                      ? {color: t.palette.positive_500}
+                      : state.errorField === 'password'
+                        ? {color: t.palette.negative_500}
+                        : t.atoms.text_contrast_medium,
+                  ]}>
+                  {state.password.length >= 8 ? (
+                    <Trans>At least 8 characters</Trans>
+                  ) : state.password.length > 0 ? (
+                    <Trans>
+                      Must be at least 8 characters ({state.password.length}/8)
+                    </Trans>
+                  ) : (
+                    <Trans>Must be at least 8 characters</Trans>
+                  )}
+                </Text>
+              </View>
             </View>
             <View>
               <DateField.LabelText>
@@ -315,6 +346,16 @@ export function StepInfo({
                 accessibilityHint={l`Select your date of birth`}
                 maximumDate={new Date()}
               />
+              {IS_WEB && (
+                <Text
+                  testID="birthDateHint"
+                  style={[a.text_xs, a.pt_xs, t.atoms.text_contrast_medium]}>
+                  <Trans>
+                    Type month, day, and year, or use the calendar icon to pick
+                    a date.
+                  </Trans>
+                </Text>
+              )}
             </View>
 
             <View style={[a.gap_sm]}>

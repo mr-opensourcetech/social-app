@@ -46,10 +46,14 @@ export function DateField({
 }: DateFieldProps) {
   const handleOnChange = useCallback(
     (e: any) => {
-      const date = e.target.valueAsDate || e.target.value
+      const date: unknown = e.target.valueAsDate || e.target.value
 
-      if (date) {
-        const formatted = toSimpleDateString(date)
+      if (date instanceof Date || typeof date === 'string') {
+        const parsed = date instanceof Date ? date : new Date(date)
+        if (Number.isNaN(parsed.getTime())) {
+          return
+        }
+        const formatted = toSimpleDateString(parsed)
         onChangeDate(formatted)
         onConfirm?.(formatted)
       }
