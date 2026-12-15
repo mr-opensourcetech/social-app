@@ -9,19 +9,19 @@ import {
  * gradient. Keep the middle tones dark enough for text on light backgrounds.
  */
 const primaryPalette = {
-  primary_25: '#FAF6F1',
-  primary_50: '#FFF0E9',
-  primary_100: '#FFDFD1',
-  primary_200: '#FFB199',
-  primary_300: '#F39B7F',
-  primary_400: '#DC7959',
-  primary_500: '#A3472C',
-  primary_600: '#8C3D26',
-  primary_700: '#75331F',
-  primary_800: '#5E291B',
-  primary_900: '#472218',
-  primary_950: '#361D16',
-  primary_975: '#291812',
+  primary_25: '#FFF5FA',
+  primary_50: '#FFE8F4',
+  primary_100: '#FFD1E8',
+  primary_200: '#FFA8D3',
+  primary_300: '#FF80BF',
+  primary_400: '#FF69B4',
+  primary_500: '#D10F74',
+  primary_600: '#B00D62',
+  primary_700: '#8F0A50',
+  primary_800: '#70083F',
+  primary_900: '#52062E',
+  primary_950: '#3D0522',
+  primary_975: '#2B0418',
 }
 
 const DEFAULT_THEMES = createThemes({
