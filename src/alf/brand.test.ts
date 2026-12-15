@@ -3,10 +3,10 @@ import {brand, gradients} from '#/alf/tokens'
 import {contrastRatio} from '#/alf/util/colorGeneration'
 
 describe('Oursky brand', () => {
-  it('uses the requested cream-to-peach stops for both brand gradients', () => {
+  it('uses the requested hot pink stops for both brand gradients', () => {
     const stops = [
-      [0, '#FAF6F1'],
-      [1, '#FFB199'],
+      [0, '#FF69B4'],
+      [1, '#FF1493'],
     ]
     expect(gradients.primary.values).toEqual(stops)
     expect(gradients.sky.values).toEqual(stops)

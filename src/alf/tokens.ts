@@ -8,9 +8,9 @@ export const color = {
 } as const
 
 export const brand = {
-  gradientStart: '#FAF6F1',
-  gradientEnd: '#FFB199',
-  onGradient: '#3D241C',
+  gradientStart: '#FF69B4',
+  gradientEnd: '#FF1493',
+  onGradient: '#2B0418',
 } as const
 
 export const gradients = {
