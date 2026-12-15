@@ -33,6 +33,7 @@ import {IS_IOS, IS_NATIVE} from '#/env'
 import {type com} from '#/lexicons'
 import {ConfirmHostingProviderDialog} from './components/ConfirmHostingProviderDialog'
 import {HostingProviderDialog} from './components/HostingProviderDialog'
+import {PlanetHumanTest} from './components/PlanetHumanTest'
 import {FormContainer} from './FormContainer'
 
 type ServiceDescription = com.atproto.server.describeServer.$OutputBody
@@ -67,8 +68,9 @@ export const LoginForm = ({
   const t = useTheme()
   const [isProcessing, setIsProcessing] = useState(false)
   const [errorField, setErrorField] = useState<
-    'none' | 'identifier' | 'password' | '2fa'
+    'none' | 'identifier' | 'password' | '2fa' | 'human'
   >('none')
+  const [isHumanVerified, setIsHumanVerified] = useState(false)
   const [isAuthFactorTokenNeeded, setIsAuthFactorTokenNeeded] = useState(false)
   const [showResolveError, setShowResolveError] = useState(false)
   const [identifier, setIdentifier] = useState(initialHandle || '')
@@ -189,6 +191,12 @@ export const LoginForm = ({
     if (!password) {
       setError(l`Please enter your password`)
       setErrorField('password')
+      return
+    }
+
+    if (!isHumanVerified) {
+      setError(l`Please complete the human test by selecting Earth.`)
+      setErrorField('human')
       return
     }
 
@@ -441,6 +449,19 @@ export const LoginForm = ({
           </Text>
         </View>
       )}
+
+      <PlanetHumanTest
+        isVerified={isHumanVerified}
+        isInvalid={errorField === 'human'}
+        disabled={isProcessing}
+        onVerifiedChange={verified => {
+          setIsHumanVerified(verified)
+          if (verified && errorField === 'human') {
+            setErrorField('none')
+            setError('')
+          }
+        }}
+      />
 
       {/*
        * At most one error is visible at a time. The inline username error
