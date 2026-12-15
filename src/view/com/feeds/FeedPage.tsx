@@ -53,6 +53,7 @@ export function FeedPage({
   feedParams,
   renderEmptyState,
   renderEndOfFeed,
+  ListHeaderComponent,
   savedFeedConfig,
   feedInfo,
 }: {
@@ -63,6 +64,7 @@ export function FeedPage({
   isPageAdjacent: boolean
   renderEmptyState: () => JSX.Element
   renderEndOfFeed?: () => JSX.Element
+  ListHeaderComponent?: () => JSX.Element
   savedFeedConfig?: app.bsky.actor.defs.SavedFeed
   feedInfo: FeedSourceInfo
 }) {
@@ -161,6 +163,7 @@ export function FeedPage({
             onHasNew={setHasNew}
             renderEmptyState={renderEmptyState}
             renderEndOfFeed={renderEndOfFeed}
+            ListHeaderComponent={ListHeaderComponent}
             headerOffset={headerOffset}
             savedFeedConfig={savedFeedConfig}
             isVideoFeed={isVideoFeed}

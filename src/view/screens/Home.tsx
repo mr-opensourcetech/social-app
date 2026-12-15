@@ -46,6 +46,10 @@ import {
   HomeHeaderModeProvider,
   useHomeHeaderMode,
 } from '#/view/com/util/MainScrollProvider'
+import {
+  ForYouActiveTopicsBar,
+  ForYouEmptyState,
+} from '#/view/shell/desktop/ForYouTopics'
 import {NoFeedsPinned} from '#/screens/Home/NoFeedsPinned'
 import * as Layout from '#/components/Layout'
 import {useAnalytics} from '#/analytics'
@@ -258,6 +262,14 @@ function HomeScreenReady({
     return <FollowingEmptyState />
   }, [])
 
+  const renderForYouEmptyState = useCallback(() => {
+    return <ForYouEmptyState />
+  }, [])
+
+  const renderForYouHeader = useCallback(() => {
+    return <ForYouActiveTopicsBar />
+  }, [])
+
   const renderCustomFeedEmptyState = useCallback(() => {
     return <CustomFeedEmptyState />
   }, [])
@@ -313,6 +325,22 @@ function HomeScreenReady({
       {pinnedFeedInfos.length ? (
         pinnedFeedInfos.map((feedInfo, index) => {
           const feed = feedInfo.feedDescriptor
+          if (feed === 'for-you') {
+            return (
+              <FeedPage
+                key={feed}
+                testID="forYouFeedPage"
+                isPageFocused={maybeSelectedFeed === feed}
+                isPageAdjacent={Math.abs(selectedIndex - index) === 1}
+                feed={feed}
+                feedParams={homeFeedParams}
+                ListHeaderComponent={renderForYouHeader}
+                renderEmptyState={renderForYouEmptyState}
+                renderEndOfFeed={FollowingEndOfFeed}
+                feedInfo={feedInfo}
+              />
+            )
+          }
           if (feed === 'following') {
             return (
               <FeedPage

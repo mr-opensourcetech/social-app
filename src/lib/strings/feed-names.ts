@@ -9,6 +9,9 @@ type FeedNameSource = {
 }
 
 export function getLocalizedFeedName(feed: FeedNameSource, i18n: I18n): string {
+  if (feed.uri === 'for-you') {
+    return i18n._(msg({message: 'For You', context: 'feed-name'}))
+  }
   if (feed.uri === TIMELINE_SAVED_FEED.value) {
     return i18n._(msg({message: 'Following', context: 'feed-name'}))
   }

@@ -64,6 +64,7 @@ type ListUri = string
 type PostsUriList = string
 
 export type FeedDescriptor =
+  | 'for-you'
   | 'following'
   | `author|${ActorDid}|${AuthorFilter}`
   | `feedgen|${FeedUri}`
@@ -1185,7 +1186,9 @@ function createApi({
   client: Client
   enableFollowingToDiscoverFallback: boolean
 }): FeedAPI {
-  if (feedDesc === 'following') {
+  if (feedDesc === 'for-you') {
+    return new FollowingFeedAPI({client})
+  } else if (feedDesc === 'following') {
     if (enableFollowingToDiscoverFallback) {
       return new HomeFeedAPI({client, userInterests})
     } else {

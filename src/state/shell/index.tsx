@@ -1,6 +1,7 @@
 import {Provider as ColorModeProvider} from './color-mode'
 import {Provider as DrawerOpenProvider} from './drawer-open'
 import {Provider as DrawerSwipableProvider} from './drawer-swipe-disabled'
+import {Provider as ForYouTopicsProvider} from './for-you-topics'
 import {Provider as MinimalModeProvider} from './minimal-mode'
 import {Provider as ShellLayoutProvder} from './shell-layout'
 import {Provider as TickEveryMinuteProvider} from './tick-every-minute'
@@ -11,6 +12,7 @@ export {
   useIsDrawerSwipeDisabled,
   useSetDrawerSwipeDisabled,
 } from './drawer-swipe-disabled'
+export {FOR_YOU_TOPICS, useForYouTopics} from './for-you-topics'
 export {
   useEnableMinimalShellMode,
   useEnableMinimalShellModeForScreen,
@@ -25,7 +27,9 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         <DrawerSwipableProvider>
           <MinimalModeProvider>
             <ColorModeProvider>
-              <TickEveryMinuteProvider>{children}</TickEveryMinuteProvider>
+              <ForYouTopicsProvider>
+                <TickEveryMinuteProvider>{children}</TickEveryMinuteProvider>
+              </ForYouTopicsProvider>
             </ColorModeProvider>
           </MinimalModeProvider>
         </DrawerSwipableProvider>
