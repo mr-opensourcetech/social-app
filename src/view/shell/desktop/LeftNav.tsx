@@ -92,6 +92,7 @@ import {isFollowingV2HomeDotEnabled} from '#/features/followingV2/eligibility'
 import {useActorStatus} from '#/features/liveNow'
 import {type app} from '#/lexicons'
 import {router} from '#/routes'
+import {LeftNavForYouTopics, LeftNavForYouTopicsMinimal} from './ForYouTopics'
 
 const LARGE_ELEMENT_SIZE = 48
 const NAV_ICON_WIDTH = 28
@@ -791,6 +792,11 @@ export function DesktopLeftNav({routeName}: {routeName: string}) {
           />
 
           <ComposeBtn minimal={leftNavMinimal} />
+          {leftNavMinimal ? (
+            <LeftNavForYouTopicsMinimal />
+          ) : (
+            <LeftNavForYouTopics />
+          )}
         </>
       )}
     </View>

@@ -1,6 +1,10 @@
 import {useMemo} from 'react'
 
 import {FeedTuner} from '#/lib/api/feed-manip'
+import {
+  createForYouTopicsTuner,
+  useForYouTopics,
+} from '#/state/shell/for-you-topics'
 import {type FeedDescriptor} from '../queries/post-feed'
 import {usePreferencesQuery} from '../queries/preferences'
 import {useSession} from '../session'
@@ -10,6 +14,7 @@ export function useFeedTuners(feedDesc: FeedDescriptor) {
   const langPrefs = useLanguagePrefs()
   const {data: preferences} = usePreferencesQuery()
   const {currentAccount} = useSession()
+  const {selectedTopics} = useForYouTopics()
 
   return useMemo(() => {
     if (feedDesc.startsWith('author')) {
@@ -24,7 +29,11 @@ export function useFeedTuners(feedDesc: FeedDescriptor) {
         FeedTuner.removeMutedThreads,
       ]
     }
-    if (feedDesc === 'following' || feedDesc.startsWith('list')) {
+    if (
+      feedDesc === 'for-you' ||
+      feedDesc === 'following' ||
+      feedDesc.startsWith('list')
+    ) {
       const feedTuners = [FeedTuner.removeOrphans]
 
       if (preferences?.feedViewPrefs.hideReposts) {
@@ -45,8 +54,12 @@ export function useFeedTuners(feedDesc: FeedDescriptor) {
       feedTuners.push(FeedTuner.dedupThreads)
       feedTuners.push(FeedTuner.removeMutedThreads)
 
+      if (feedDesc === 'for-you' && selectedTopics.length > 0) {
+        feedTuners.push(createForYouTopicsTuner(selectedTopics))
+      }
+
       return feedTuners
     }
     return []
-  }, [feedDesc, currentAccount, preferences, langPrefs])
+  }, [feedDesc, currentAccount, preferences, langPrefs, selectedTopics])
 }

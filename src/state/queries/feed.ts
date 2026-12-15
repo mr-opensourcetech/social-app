@@ -514,7 +514,33 @@ export function usePinnedFeedsInfos() {
       await Promise.allSettled(listsPromises) // Ignore individual failing ones.
 
       // order the feeds/lists in the order they were pinned
-      const result: SavedFeedSourceInfo[] = []
+      const result: SavedFeedSourceInfo[] = [
+        {
+          type: 'feed',
+          displayName: 'For You',
+          uri: 'for-you',
+          feedDescriptor: 'for-you',
+          route: {
+            href: '/',
+            name: 'Home',
+            params: {},
+          },
+          cid: '',
+          avatar: '',
+          description: new RichText({text: ''}),
+          creatorDid: '',
+          creatorHandle: '',
+          likeCount: 0,
+          likeUri: '',
+          savedFeed: {
+            id: 'for-you',
+            type: 'timeline',
+            value: 'for-you',
+            pinned: true,
+          },
+          contentMode: undefined,
+        },
+      ]
       for (let pinnedItem of pinnedItems) {
         const feedInfo = resolved.get(pinnedItem.value)
         if (feedInfo) {
