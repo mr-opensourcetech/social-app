@@ -1,4 +1,4 @@
-import Svg, {Path} from 'react-native-svg'
+import Svg, {G, Path} from 'react-native-svg'
 
 import {type Props, useCommonSVGProps} from './common'
 
@@ -20,12 +20,14 @@ export function Full(
       height={size * ratio}
       style={[style]}>
       {gradient}
-      <Path
-        fill={props.markFill ?? fill}
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M101.821 7.673C112.575-.367 130-6.589 130 13.21c0 3.953-2.276 33.214-3.611 37.965-4.641 16.516-21.549 20.729-36.591 18.179 26.292 4.457 32.979 19.218 18.535 33.98-27.433 28.035-39.428-7.034-42.502-16.02-.563-1.647-.827-2.418-.831-1.763-.004-.655-.268.116-.831 1.763-3.074 8.986-15.07 44.055-42.502 16.02C7.223 88.571 13.91 73.81 40.202 69.353c-15.041 2.55-31.95-1.663-36.59-18.179C2.275 46.424 0 17.162 0 13.21 0-6.59 17.426-.368 28.18 7.673 43.084 18.817 59.114 41.413 65 53.54c5.886-12.125 21.917-34.722 36.821-45.866Z"
-      />
+      <G transform="translate(0, 4) scale(2.03)">
+        <Path
+          fill={props.markFill ?? fill}
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M16 51H49C56.73 51 62 45.63 62 38.8C62 32.35 57.15 27.08 50.85 26.52C49.6 14.3 41.65 6 31.5 6C21.8 6 13.8 13.25 12.6 22.65C6.6 23.65 2 28.9 2 35.3C2 43.95 8.27 51 16 51ZM32 19Q34.2 28.8 44 31Q34.2 33.2 32 43Q29.8 33.2 20 31Q29.8 28.8 32 19Z"
+        />
+      </G>
       <Path
         fill={props.textFill ?? fill}
         fillRule="evenodd"
