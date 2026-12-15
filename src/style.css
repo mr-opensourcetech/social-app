@@ -75,16 +75,16 @@ a[role='link'][data-no-underline='1']:hover {
   pointer-events: none;
 }
 .ProseMirror .mention {
-  color: #d10f74;
+  color: #e0117f;
 }
 .ProseMirror a,
 .ProseMirror .autolink {
-  color: #d10f74;
+  color: #e0117f;
 }
 .ProseMirror-dark .mention,
 .ProseMirror-dark a,
 .ProseMirror-dark .autolink {
-  color: #ff80bf;
+  color: #ff6ec7;
 }
 /* OLLIE: TODO -- this is not accessible */
 /* Remove focus state on inputs */
