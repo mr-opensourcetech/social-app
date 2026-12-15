@@ -33,7 +33,13 @@ import {GCP_PROJECT_ID, IS_ANDROID} from '#/env'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
-export function Signup({onPressBack}: {onPressBack: () => void}) {
+export function Signup({
+  onPressBack,
+  onPressSignIn,
+}: {
+  onPressBack: () => void
+  onPressSignIn?: () => void
+}) {
   const ax = useAnalytics()
   const {t: l} = useLingui()
   const t = useTheme()
@@ -212,7 +218,7 @@ export function Signup({onPressBack}: {onPressBack: () => void}) {
                     ) : state.activeStep === SignupStep.HANDLE ? (
                       <StepHandle />
                     ) : (
-                      <StepCaptcha />
+                      <StepCaptcha onPressSignIn={onPressSignIn} />
                     )}
 
                     <Divider />

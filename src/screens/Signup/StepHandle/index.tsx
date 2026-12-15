@@ -200,6 +200,32 @@ export function StepHandle() {
         <LayoutAnimationConfig skipEntering skipExiting>
           {/* Reserve space for one line of text to avoid layout shift. */}
           <View style={[a.gap_xs, {minHeight: 21}]}>
+            <View
+              style={[a.flex_row, a.align_center, a.justify_between, a.gap_sm]}>
+              <Text
+                testID="handleRulesHint"
+                style={[a.text_xs, a.flex_1, t.atoms.text_contrast_medium]}>
+                <Trans>
+                  Letters (a-z), numbers, and hyphens. Up to{' '}
+                  <Plural
+                    value={MAX_SERVICE_HANDLE_LENGTH}
+                    other="# characters"
+                  />
+                  .
+                </Trans>
+              </Text>
+              <Text
+                testID="handleCharCount"
+                style={[
+                  a.text_xs,
+                  a.font_semi_bold,
+                  !validCheck.frontLengthNotTooLong || !validCheck.totalLength
+                    ? {color: t.palette.negative_500}
+                    : t.atoms.text_contrast_medium,
+                ]}>
+                {draftValue.length}/{MAX_SERVICE_HANDLE_LENGTH}
+              </Text>
+            </View>
             {!!state.error && (
               <Requirement>
                 <RequirementText>{state.error}</RequirementText>

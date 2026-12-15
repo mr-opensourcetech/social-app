@@ -1,19 +1,27 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
-import {ActivityIndicator, Platform, View} from 'react-native'
+import {ActivityIndicator, Linking, Platform, View} from 'react-native'
 import ReactNativeDeviceAttest from 'react-native-device-attest'
-import {useLingui} from '@lingui/react/macro'
+import {Trans, useLingui} from '@lingui/react/macro'
 import {nanoid} from 'nanoid/non-secure'
 
 import {createFullHandle} from '#/lib/strings/handles'
 import {logger} from '#/logger'
 import {useSignupContext} from '#/screens/Signup/state'
 import {CaptchaWebView} from '#/screens/Signup/StepCaptcha/CaptchaWebView'
-import {type CaptchaError} from '#/screens/Signup/StepCaptcha/CaptchaWebView.shared'
+import {
+  type CaptchaError,
+  isThirdPartyBlueskyCaptchaHost,
+} from '#/screens/Signup/StepCaptcha/CaptchaWebView.shared'
 import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
+import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {SquareArrowTopRight_Stroke2_Corner0_Rounded as ExternalLinkIcon} from '#/components/icons/Square'
+import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {GCP_PROJECT_ID, IS_ANDROID, IS_IOS, IS_NATIVE, IS_WEB} from '#/env'
 import {BackNextButtons} from '../BackNextButtons'
+
+const BLUESKY_SIGNUP_URL = 'https://bsky.app'
 
 const CAPTCHA_PATH =
   IS_WEB || GCP_PROJECT_ID === 0
@@ -56,9 +64,9 @@ async function generateAttestation(): Promise<Attestation> {
   }
 }
 
-export function StepCaptcha() {
+export function StepCaptcha({onPressSignIn}: {onPressSignIn?: () => void}) {
   if (IS_WEB) {
-    return <StepCaptchaInner />
+    return <StepCaptchaInner onPressSignIn={onPressSignIn} />
   } else {
     return <StepCaptchaNative />
   }
@@ -127,9 +135,11 @@ export function StepCaptchaNative() {
 function StepCaptchaInner({
   token,
   payload,
+  onPressSignIn,
 }: {
   token?: string
   payload?: string
+  onPressSignIn?: () => void
 }) {
   const {t: l} = useLingui()
   const ax = useAnalytics()
@@ -137,15 +147,25 @@ function StepCaptchaInner({
   const {state, dispatch} = useSignupContext()
 
   const [completed, setCompleted] = useState(false)
+  const [forceEmbeddedCaptcha, setForceEmbeddedCaptcha] = useState(false)
+
+  const currentWebHost =
+    IS_WEB && typeof window !== 'undefined' ? window.location.host : ''
+  const isThirdPartyBlueskyWeb =
+    IS_WEB &&
+    isThirdPartyBlueskyCaptchaHost({
+      serviceUrl: state.serviceUrl,
+      currentHost: currentWebHost,
+    })
+  const showBlueskyHandoff = isThirdPartyBlueskyWeb && !forceEmbeddedCaptcha
+
+  const fullHandle = createFullHandle(state.handle, state.userDomain)
 
   const stateParam = useMemo(() => nanoid(15), [])
   const url = useMemo(() => {
     const newUrl = new URL(state.serviceUrl)
     newUrl.pathname = CAPTCHA_PATH
-    newUrl.searchParams.set(
-      'handle',
-      createFullHandle(state.handle, state.userDomain),
-    )
+    newUrl.searchParams.set('handle', fullHandle)
     newUrl.searchParams.set('state', stateParam)
     newUrl.searchParams.set('colorScheme', theme.name)
 
@@ -158,15 +178,7 @@ function StepCaptchaInner({
     }
 
     return newUrl.href
-  }, [
-    state.serviceUrl,
-    state.handle,
-    state.userDomain,
-    stateParam,
-    theme.name,
-    token,
-    payload,
-  ])
+  }, [state.serviceUrl, fullHandle, stateParam, theme.name, token, payload])
 
   const onSuccess = useCallback(
     (code: string) => {
@@ -212,14 +224,136 @@ function StepCaptchaInner({
     [ax],
   )
 
+  const onReload = useCallback(() => {
+    dispatch({type: 'clearError'})
+  }, [dispatch])
+
   const onBackPress = useCallback(() => {
     ax.metric('signup:captchaBackPress', {phase: 'challenge'})
     dispatch({type: 'prev'})
   }, [ax, dispatch])
 
+  const onPressOpenBluesky = () => {
+    if (IS_WEB && typeof window !== 'undefined') {
+      window.open(BLUESKY_SIGNUP_URL, '_blank', 'noopener,noreferrer')
+    } else {
+      void Linking.openURL(BLUESKY_SIGNUP_URL)
+    }
+  }
+
+  if (showBlueskyHandoff) {
+    return (
+      <>
+        <View style={[a.gap_lg, a.pt_lg]}>
+          <View
+            testID="blueskyHandoffCard"
+            style={[
+              a.gap_md,
+              a.p_lg,
+              a.rounded_md,
+              a.border,
+              theme.atoms.bg_contrast_25,
+              theme.atoms.border_contrast_low,
+            ]}>
+            <Text style={[a.text_lg, a.font_semi_bold, theme.atoms.text]}>
+              <Trans>Finish creating your Bluesky account</Trans>
+            </Text>
+            <Text
+              style={[
+                a.text_sm,
+                a.leading_snug,
+                theme.atoms.text_contrast_medium,
+              ]}>
+              <Trans>
+                Bluesky’s human verification step only completes on bsky.app.
+                Create your account there, then come right back and sign in to
+                Oursky with your new handle and password.
+              </Trans>
+            </Text>
+            {!!state.handle && (
+              <View
+                style={[
+                  a.p_md,
+                  a.rounded_sm,
+                  a.border,
+                  theme.atoms.bg,
+                  theme.atoms.border_contrast_low,
+                  a.gap_2xs,
+                ]}>
+                <Text
+                  style={[
+                    a.text_xs,
+                    a.font_semi_bold,
+                    theme.atoms.text_contrast_medium,
+                  ]}>
+                  <Trans>Your chosen handle</Trans>
+                </Text>
+                <Text style={[a.text_md, a.font_semi_bold, theme.atoms.text]}>
+                  @{fullHandle}
+                </Text>
+              </View>
+            )}
+            <View style={[a.gap_sm, a.pt_xs]}>
+              <Button
+                testID="createOnBlueskyBtn"
+                label={l`Continue on bsky.app`}
+                color="primary"
+                size="large"
+                onPress={onPressOpenBluesky}>
+                <ButtonText>
+                  <Trans>Continue on bsky.app</Trans>
+                </ButtonText>
+                <ButtonIcon icon={ExternalLinkIcon} position="right" />
+              </Button>
+              {onPressSignIn && (
+                <Button
+                  testID="switchToSignInBtn"
+                  label={l`Sign in to Oursky`}
+                  color="secondary"
+                  size="large"
+                  onPress={onPressSignIn}>
+                  <ButtonText>
+                    <Trans>I already created it – Sign in</Trans>
+                  </ButtonText>
+                </Button>
+              )}
+            </View>
+          </View>
+          <View style={[a.align_start]}>
+            <Button
+              testID="tryEmbeddedCaptchaBtn"
+              label={l`Try embedded verification anyway`}
+              color="secondary"
+              variant="ghost"
+              size="small"
+              onPress={() => setForceEmbeddedCaptcha(true)}>
+              <ButtonText>
+                <Trans>Try embedded verification anyway</Trans>
+              </ButtonText>
+            </Button>
+          </View>
+        </View>
+        <BackNextButtons
+          hideNext
+          isLoading={state.isLoading}
+          onBackPress={onBackPress}
+        />
+      </>
+    )
+  }
+
   return (
     <>
       <View style={[a.gap_lg, a.pt_lg]}>
+        {isThirdPartyBlueskyWeb && (
+          <Admonition type="info">
+            <Trans>
+              Embedded verification for bsky.social may not redirect back to
+              Oursky. If it stalls after completing the challenge, use the
+              bsky.app handoff instead.
+            </Trans>
+          </Admonition>
+        )}
         <View
           style={[
             a.w_full,
@@ -237,11 +371,27 @@ function StepCaptchaInner({
               onError={onError}
               onSlow={onSlow}
               onBlockedLoad={onBlockedLoad}
+              onReload={onReload}
             />
           ) : (
             <ActivityIndicator size="large" />
           )}
         </View>
+        {isThirdPartyBlueskyWeb && (
+          <View style={[a.align_start]}>
+            <Button
+              testID="backToBlueskyHandoffBtn"
+              label={l`Back to bsky.app handoff`}
+              color="secondary"
+              variant="ghost"
+              size="small"
+              onPress={() => setForceEmbeddedCaptcha(false)}>
+              <ButtonText>
+                <Trans>Back to bsky.app handoff</Trans>
+              </ButtonText>
+            </Button>
+          </View>
+        )}
         {!!state.error && <Admonition type="error">{state.error}</Admonition>}
       </View>
       <BackNextButtons
