@@ -5,7 +5,7 @@ import {type Device, device} from '#/storage'
 
 export type MutableTextStyle = {-readonly [K in keyof TextStyle]: TextStyle[K]}
 
-const WEB_FONT_FAMILIES = `system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji"`
+const WEB_FONT_FAMILIES = `"IBM Plex Sans", InterVariable, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji"`
 
 const factor = 0.0625 // 1 - (15/16)
 const fontScaleMultipliers: Record<Device['fontScale'], number> = {
@@ -68,17 +68,14 @@ export function applyFonts(
        */
       delete style.fontWeight
       delete style.fontStyle
+    } else if (IS_WEB) {
+      style.fontFamily = WEB_FONT_FAMILIES
     } else {
       style.fontFamily = 'InterVariable'
 
       if (style.fontStyle === 'italic') {
         style.fontFamily += 'Italic'
       }
-    }
-
-    if (IS_WEB) {
-      // fallback families only supported on web
-      style.fontFamily += `, ${WEB_FONT_FAMILIES}`
     }
 
     /**

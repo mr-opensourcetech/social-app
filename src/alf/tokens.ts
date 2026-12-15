@@ -10,19 +10,19 @@ export const color = {
 export const gradients = {
   primary: {
     values: [
-      [0, '#054CFF'],
-      [0.4, '#1085FE'],
-      [0.6, '#1085FE'],
-      [1, '#59B9FF'],
+      [0, '#D95200'],
+      [0.4, '#F26207'],
+      [0.6, '#F26207'],
+      [1, '#FF944D'],
     ],
-    hover_value: '#1085FE',
+    hover_value: '#F26207',
   },
   sky: {
     values: [
-      [0, '#0A7AFF'],
-      [1, '#59B9FF'],
+      [0, '#F26207'],
+      [1, '#FF944D'],
     ],
-    hover_value: '#0A7AFF',
+    hover_value: '#F26207',
   },
   midnight: {
     values: [

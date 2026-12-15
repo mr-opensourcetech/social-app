@@ -3,6 +3,7 @@ import {Platform} from 'react-native'
 import {tokens} from '#/alf'
 import {darkPalette, dimPalette, lightPalette} from '#/alf/themes'
 import {fontWeight} from '#/alf/tokens'
+import {IS_WEB} from '#/env'
 import {colors} from './styles'
 import {type Theme} from './ThemeContext'
 
@@ -12,20 +13,20 @@ export const defaultTheme: Theme = {
     default: {
       background: lightPalette.white,
       backgroundLight: lightPalette.contrast_25,
-      text: lightPalette.black,
+      text: lightPalette.contrast_1000,
       textLight: lightPalette.contrast_700,
       textInverted: lightPalette.white,
       link: lightPalette.primary_500,
       border: lightPalette.contrast_100,
     },
     primary: {
-      background: colors.blue3,
-      backgroundLight: colors.blue2,
+      background: lightPalette.primary_500,
+      backgroundLight: lightPalette.primary_400,
       text: colors.white,
-      textLight: colors.blue0,
-      textInverted: colors.blue3,
-      link: colors.blue0,
-      border: colors.blue4,
+      textLight: lightPalette.primary_100,
+      textInverted: lightPalette.primary_500,
+      link: lightPalette.primary_100,
+      border: lightPalette.primary_600,
     },
     secondary: {
       background: colors.green3,
@@ -264,7 +265,11 @@ export const defaultTheme: Theme = {
     },
     mono: {
       fontSize: 14,
-      fontFamily: Platform.OS === 'android' ? 'monospace' : 'Courier New',
+      fontFamily: IS_WEB
+        ? '"IBM Plex Mono", monospace'
+        : Platform.OS === 'android'
+          ? 'monospace'
+          : 'Courier New',
     },
   },
 }
@@ -285,7 +290,7 @@ export const darkTheme: Theme = {
     },
     primary: {
       ...defaultTheme.palette.primary,
-      textInverted: colors.blue2,
+      textInverted: darkPalette.primary_600,
     },
     secondary: {
       ...defaultTheme.palette.secondary,
